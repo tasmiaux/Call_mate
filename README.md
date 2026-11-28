@@ -1,4 +1,4 @@
-# Clinic Call
+# CallMate
 
 A voice-first agent that books clinic appointments by phone call for deaf and hard-of-hearing users in India.
 
