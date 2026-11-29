@@ -58,7 +58,7 @@ export function useDemoCall(
       });
       setSpeaking(line.speaker);
       try {
-        await voice.speak(line.text, resolveSpeakLang(line.lang));
+        await voice.speak(line.spoken, resolveSpeakLang(line.lang));
       } catch {
         await sleep(Math.min(4000, Math.max(1100, line.text.length * 45)));
       }
@@ -89,7 +89,6 @@ export function useDemoCall(
     }
 
     let cancelled = false;
-    const parsed = parseRequest(state.requestText);
     const time = state.chosenTime;
 
     async function play(line: ScriptLine) {
@@ -104,7 +103,7 @@ export function useDemoCall(
       });
       setSpeaking(line.speaker);
       try {
-        await voice.speak(line.text, resolveSpeakLang(line.lang));
+        await voice.speak(line.spoken, resolveSpeakLang(line.lang));
       } catch {
         await sleep(Math.min(4000, Math.max(1100, line.text.length * 45)));
       }
@@ -136,7 +135,7 @@ export function useDemoCall(
       setSpeaking(null);
       window.speechSynthesis?.cancel();
     };
-  }, [state.scriptStep, state.requestText, state.chosenTime, dispatch, voice]);
+  }, [state.scriptStep, state.chosenTime, dispatch, voice]);
 
   useEffect(() => {
     if (state.scriptStep !== "after_name") {
@@ -160,7 +159,7 @@ export function useDemoCall(
       });
       setSpeaking(line.speaker);
       try {
-        await voice.speak(line.text, resolveSpeakLang(line.lang));
+        await voice.speak(line.spoken, resolveSpeakLang(line.lang));
       } catch {
         await sleep(Math.min(4000, Math.max(1100, line.text.length * 45)));
       }

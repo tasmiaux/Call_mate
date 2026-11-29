@@ -4,7 +4,8 @@ export type ScriptLang = "hi-IN" | "kn-IN";
 
 export type ScriptLine = {
   speaker: CaptionSpeaker;
-  text: string;
+  text: string; // shown in captions
+  spoken: string; // read aloud (Devanagari for Hindi)
   translation: string;
   lang: ScriptLang;
 };
@@ -46,6 +47,36 @@ export function parseRequest(requestText: string): ParsedRequest {
   return { specialty, day };
 }
 
+const SPOKEN_DAYS: Record<string, string> = {
+  Monday: "सोमवार",
+  Tuesday: "मंगलवार",
+  Wednesday: "बुधवार",
+  Thursday: "गुरुवार",
+  Friday: "शुक्रवार",
+  Saturday: "शनिवार",
+  Sunday: "रविवार",
+};
+
+const SPOKEN_SPECIALTIES: Record<string, string> = {
+  dentist: "डेंटिस्ट",
+  eye: "आँखों के डॉक्टर",
+  skin: "त्वचा के डॉक्टर",
+  doctor: "डॉक्टर",
+};
+
+const SPOKEN_TIMES: Record<string, string> = {
+  "10:30": "साढ़े दस बजे",
+  "11:30": "साढ़े ग्यारह बजे",
+};
+
+function spokenDay(day: string): string {
+  return SPOKEN_DAYS[day] ?? day;
+}
+
+function spokenTime(time: string): string {
+  return SPOKEN_TIMES[time] ?? time;
+}
+
 export function agentGreeting(parsed: ParsedRequest): ScriptLine {
   const specialtyPhrase =
     parsed.specialty === "dentist"
@@ -59,6 +90,7 @@ export function agentGreeting(parsed: ParsedRequest): ScriptLine {
   return {
     speaker: "agent",
     text: `Namaste, main CallMate se bol rahi hoon. ${specialtyPhrase} ke liye ${parsed.day} ko appointment chahiye.`,
+    spoken: `नमस्ते, मैं कॉलमेट से बोल रही हूँ। ${SPOKEN_SPECIALTIES[parsed.specialty] ?? "डॉक्टर"} के लिए ${spokenDay(parsed.day)} को अपॉइंटमेंट चाहिए।`,
     translation: `Hello, this is CallMate. We need a ${specialtyPhrase} appointment on ${parsed.day}.`,
     lang: "hi-IN",
   };
@@ -68,6 +100,7 @@ export function receptionistTimeQuestion(parsed: ParsedRequest): ScriptLine {
   return {
     speaker: "receptionist",
     text: `${parsed.day} morning, 10:30 ya 11:30?`,
+    spoken: `${spokenDay(parsed.day)} सुबह, ${spokenTime("10:30")} या ${spokenTime("11:30")}?`,
     translation: `${parsed.day} morning, 10:30 or 11:30?`,
     lang: "hi-IN",
   };
@@ -77,6 +110,7 @@ export function agentChosenTime(time: string): ScriptLine {
   return {
     speaker: "agent",
     text: `Ji, ${time} rakhiye please.`,
+    spoken: `जी, ${spokenTime(time)} रखिए।`,
     translation: `Yes, please keep ${time}.`,
     lang: "hi-IN",
   };
@@ -86,6 +120,7 @@ export function receptionistHold(): ScriptLine {
   return {
     speaker: "receptionist",
     text: "Ek minute hold kijiye.",
+    spoken: "एक मिनट होल्ड कीजिए।",
     translation: "Please hold for a minute.",
     lang: "hi-IN",
   };
@@ -94,16 +129,19 @@ export function receptionistHold(): ScriptLine {
 export function receptionistAskName(): ScriptLine {
   return {
     speaker: "receptionist",
-    text: "Patient na hesaru? Naam bataiye please.",
+    text: "Patient ka naam kya hai? Please naam bataiye.",
+    spoken: "मरीज़ का नाम क्या है? कृपया नाम बताइए।",
     translation: "What is the patient's name? Please tell me the name.",
-    lang: "kn-IN",
+    lang: "hi-IN",
   };
 }
+
 
 export function agentSpeakName(name: string): ScriptLine {
   return {
     speaker: "agent",
     text: `Patient ka naam ${name} hai.`,
+    spoken: `मरीज़ का नाम ${name} है।`,
     translation: `The patient's name is ${name}.`,
     lang: "hi-IN",
   };
@@ -116,9 +154,10 @@ export function receptionistConfirm(
 ): ScriptLine {
   return {
     speaker: "receptionist",
-    text: `Haan, booking confirm. ${parsed.day} ${time}, ${name}. Dhanyavaada, banni matte!`,
-    translation: `Yes, the booking is confirmed. ${parsed.day} at ${time}, for ${name}. Thank you, please come again!`,
-    lang: "kn-IN",
+    text: `Okay, booking confirm ho gayi hai. ${parsed.day} ${time}, ${name}. Hamein choose karne ke liye dhanyavaad. Hum aapko WhatsApp par confirmation bhej denge.`,
+    spoken: `ओके, बुकिंग कन्फ़र्म हो गई है। ${spokenDay(parsed.day)} ${spokenTime(time)}, ${name} के नाम से। हमें चुनने के लिए धन्यवाद। हम आपको व्हाट्सऐप पर कन्फ़र्मेशन भेज देंगे।`,
+    translation: `Okay, the booking is confirmed. ${parsed.day} at ${time}, for ${name}. Thank you for choosing us. We'll send you a confirmation on WhatsApp.`,
+    lang: "hi-IN",
   };
 }
 

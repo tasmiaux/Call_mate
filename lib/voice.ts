@@ -85,6 +85,7 @@ const browserProvider: VoiceProvider = {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = lang;
+      utterance.rate = 0.9;
       const voices = window.speechSynthesis.getVoices();
       const matched = voices.find((voice) =>
         voice.lang.toLowerCase().startsWith(lang.toLowerCase().slice(0, 2)),
