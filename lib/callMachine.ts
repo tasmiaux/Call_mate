@@ -1,4 +1,5 @@
 export type CallPhase =
+  | "profile"
   | "request"
   | "dialing"
   | "receptionist_speaking"
@@ -45,7 +46,7 @@ export type CallState = {
 };
 
 export const initialCallState: CallState = {
-  phase: "request",
+  phase: "profile",
   scriptStep: "idle",
   requestText: "",
   captions: [],
@@ -57,6 +58,7 @@ export const initialCallState: CallState = {
 };
 
 export type CallAction =
+  | { type: "open_request"; text: string }
   | { type: "set_request"; text: string }
   | { type: "start_dialing" }
   | { type: "begin_call" }
@@ -75,6 +77,11 @@ export type CallAction =
 
 export function callReducer(state: CallState, action: CallAction): CallState {
   switch (action.type) {
+    case "open_request":
+      if (state.phase !== "profile") {
+        return state;
+      }
+      return { ...state, phase: "request", requestText: action.text };
     case "set_request":
       return { ...state, requestText: action.text };
     case "start_dialing": {
